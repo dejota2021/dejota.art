@@ -25,7 +25,8 @@
 
 <section class="relative w-full bg-black">
   <div class="relative w-full aspect-video max-h-[92vh] overflow-hidden">
-    <iframe src="https://www.youtube.com/embed/qn0Jzou5XvQ?autoplay=1&mute=1&loop=1&playlist=qn0Jzou5XvQ&rel=0&modestbranding=1&controls=1&playsinline=1" title="Dejota — Manifiesto" class="absolute inset-0 w-full h-full" frameborder="0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    <iframe src="https://www.youtube.com/embed/qn0Jzou5XvQ?autoplay=1&mute=1&loop=1&playlist=qn0Jzou5XvQ&rel=0&modestbranding=1&controls=1&playsinline=1&enablejsapi=1" id="manifiesto" title="Dejota — Manifiesto" class="absolute inset-0 w-full h-full" frameborder="0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    <button id="sonido" class="absolute bottom-4 left-1/2 -translate-x-1/2 px-6 py-3 rounded-full bg-white text-black text-[11px] tracking-[0.3em] uppercase font-bold shadow-lg hover:bg-white/85 transition">Activar sonido</button>
   </div>
   <p class="text-white/50 text-[10px] tracking-[0.35em] uppercase text-center py-4">Manifiesto — video oficial</p>
 </section>
@@ -89,6 +90,32 @@ videoWrap.addEventListener('click', () => {
   videoWrap.innerHTML = '';
   videoWrap.appendChild(iframe);
 }, { once: true });
+</script>
+
+<script>
+// Actividad página dejota.art (25 dic 2026): entradas y plays con clic
+// van a la pestaña «Página dejota.art» del espacio Actividad musica.
+// El autoplay silenciado NO cuenta como play; solo el clic que activa
+// el sonido (así también cuenta en YouTube).
+(function(){
+  var API="https://play.dejota.art/api/actividad";
+  function disp(){var u=navigator.userAgent;return /iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Macintosh/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Web";}
+  function enviar(evento,cancion){
+    try{fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({
+      nombre:"Visitante",evento:evento,cancion:cancion||"—",album:"Página dejota.art",
+      fuente:"pagina-dejota-art",enlaceTitulo:"Página dejota.art",dispositivo:disp(),
+      horaBogota:new Date().toLocaleString("es-CO",{timeZone:"America/Bogota"}),ts:Date.now()
+    })}).catch(function(){});}catch(e){}
+  }
+  enviar("entrada");
+  var btn=document.getElementById("sonido"),frame=document.getElementById("manifiesto"),contado=false;
+  function cmd(f,args){try{frame.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:args||[]}),"*");}catch(e){}}
+  if(btn)btn.addEventListener("click",function(){
+    cmd("unMute");cmd("setVolume",[100]);cmd("playVideo");
+    if(!contado){contado=true;enviar("play","Manifiesto — video oficial");}
+    btn.remove();
+  });
+})();
 </script>
 </body>
 </html>
