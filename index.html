@@ -19,14 +19,20 @@
  <button id="openG" class="text-[11px] tracking-[0.25em] uppercase px-5 py-2 rounded-full border border-black/15 hover:bg-black/5">GALERÍA</button>
 </nav>
 
-<section class="w-full bg-[#070708] px-6 md:px-10 pt-24 pb-10 md:pt-28 md:pb-12 text-center">
-  <img src="img/mute-pt1.jpg" alt="Dejota" class="w-full max-w-[560px] mx-auto rounded-[16px]">
+<section class="w-full bg-white pt-16 md:pt-20 text-center">
+  <img src="https://cdn.jsdelivr.net/gh/dejota2021/dejota-musica@main/assets/dejota-epk.jpg" alt="Dejota" class="w-full max-w-[1500px] mx-auto block">
 </section>
 
 <section class="relative w-full bg-black">
-  <div class="relative w-full aspect-video max-h-[92vh] overflow-hidden">
-    <iframe src="https://www.youtube.com/embed/qn0Jzou5XvQ?autoplay=1&mute=1&loop=1&playlist=qn0Jzou5XvQ&rel=0&modestbranding=1&controls=1&playsinline=1&enablejsapi=1" id="manifiesto" title="Dejota — Manifiesto" class="absolute inset-0 w-full h-full" frameborder="0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
-    <button id="sonido" class="absolute bottom-4 left-1/2 -translate-x-1/2 px-6 py-3 rounded-full bg-white text-black text-[11px] tracking-[0.3em] uppercase font-bold shadow-lg hover:bg-white/85 transition">Activar sonido</button>
+  <div id="manifiestoWrap" class="relative w-full aspect-video max-h-[92vh] overflow-hidden cursor-pointer group">
+    <img src="https://img.youtube.com/vi/qn0Jzou5XvQ/maxresdefault.jpg" alt="Dejota — Manifiesto" class="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:opacity-100 transition duration-500">
+    <div class="absolute inset-0 bg-black/25 group-hover:bg-black/10 transition"></div>
+    <div class="absolute inset-0 flex flex-col items-center justify-center gap-4">
+      <div class="w-[76px] h-[76px] md:w-[92px] md:h-[92px] rounded-full bg-white text-black flex items-center justify-center shadow-[0_0_40px_rgba(255,255,255,0.25)] group-hover:scale-110 transition duration-300">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" class="ml-[4px]"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+      </div>
+      <span class="text-white text-[10px] tracking-[0.35em] uppercase">Click para reproducir</span>
+    </div>
   </div>
   <p class="text-white/50 text-[10px] tracking-[0.35em] uppercase text-center py-4">Manifiesto — video oficial</p>
 </section>
@@ -95,8 +101,8 @@ videoWrap.addEventListener('click', () => {
 <script>
 // Actividad página dejota.art (25 dic 2026): entradas y plays con clic
 // van a la pestaña «Página dejota.art» del espacio Actividad musica.
-// El autoplay silenciado NO cuenta como play; solo el clic que activa
-// el sonido (así también cuenta en YouTube).
+// Sin autoplay: solo el clic reproduce con sonido
+// (así cuenta en YouTube y en Actividad).
 (function(){
   var API="https://play.dejota.art/api/actividad";
   function disp(){var u=navigator.userAgent;return /iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Macintosh/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Web";}
@@ -108,13 +114,20 @@ videoWrap.addEventListener('click', () => {
     })}).catch(function(){});}catch(e){}
   }
   enviar("entrada");
-  var btn=document.getElementById("sonido"),frame=document.getElementById("manifiesto"),contado=false;
-  function cmd(f,args){try{frame.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:args||[]}),"*");}catch(e){}}
-  if(btn)btn.addEventListener("click",function(){
-    cmd("unMute");cmd("setVolume",[100]);cmd("playVideo");
+  // Reproducción con clic (25 dic 2026): sin autoplay; el clic carga
+  // el video con sonido, así cuenta en YouTube y en Actividad.
+  var wrap=document.getElementById("manifiestoWrap"),contado=false;
+  if(wrap)wrap.addEventListener("click",function(){
+    var frame=document.createElement("iframe");
+    frame.src="https://www.youtube.com/embed/qn0Jzou5XvQ?autoplay=1&rel=0&modestbranding=1&controls=1&playsinline=1";
+    frame.title="Dejota — Manifiesto";
+    frame.className="absolute inset-0 w-full h-full";
+    frame.frameBorder="0";
+    frame.allow="autoplay; encrypted-media; fullscreen; picture-in-picture";
+    frame.allowFullscreen=true;
+    wrap.innerHTML="";wrap.appendChild(frame);wrap.classList.remove("cursor-pointer");
     if(!contado){contado=true;enviar("play","Manifiesto — video oficial");}
-    btn.remove();
-  });
+  },{once:true});
 })();
 </script>
 </body>
