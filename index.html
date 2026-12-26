@@ -82,6 +82,14 @@
 </section>
 
 
+<!-- Galería carrete interactivo (26 dic 2026, pedido de Dejota): después del video YouTube, imágenes de diferentes tamaños corriendo de lado a lado, arrastrable -->
+<section class="w-full bg-white py-8 md:py-12 overflow-hidden" aria-label="Galería">
+  <p class="text-black/50 text-[10px] tracking-[0.35em] uppercase text-center pb-5">Galería</p>
+  <div id="carrete" class="relative w-full overflow-hidden cursor-grab active:cursor-grabbing touch-pan-y select-none">
+    <div id="carreteTrack" class="flex items-center gap-4 md:gap-6 w-max px-2 will-change-transform"></div>
+  </div>
+</section>
+
 <!-- SPLIT VIDEO + SPOTIFY -->
 <section class="w-full bg-[#070708] px-3 md:px-4 py-4 md:py-6">
   <div class="max-w-[1700px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4 items-stretch">
@@ -127,6 +135,46 @@
 const all=["img/distribucion_5.jpg","img/distribucion_4.jpg","img/distribucion_3.jpg","img/distribucion_2.jpg","img/distribucion_1.jpg","img/DSCF7539.jpg","img/DSCF7551.jpg","img/DSCF7560.jpg","img/DSCF7574.jpg","img/DSCF6944.jpg","img/DSCF6946.jpg","img/DSCF6959.jpg","img/DSCF6919.jpg"];
 const grid=document.getElementById('grid');
 all.forEach(s=>{const w=document.createElement('div');w.className='rounded-[18px] aspect-[4/5] overflow-hidden bg-[#111] group';const i=document.createElement('img');i.loading='lazy';i.className='w-full h-full object-cover group-hover:scale-[1.03] transition duration-700';i.src=s;i.onerror=function(){this.src=s.toLowerCase()};w.appendChild(i);grid.appendChild(w);});
+// Carrete galería: mismas fotos, tamaños variados, corre solo y se arrastra
+(function(){
+  var track=document.getElementById('carreteTrack'),box=document.getElementById('carrete');
+  if(!track||!box)return;
+  var sizes=[[300,380],[200,260],[380,280],[240,340],[320,240],[210,300],[360,360],[260,210],[300,400],[220,280],[340,260],[250,330],[290,230]];
+  function tanda(oculta){
+    all.forEach(function(s,idx){
+      var sz=sizes[idx%sizes.length];
+      var d=document.createElement('div');
+      d.className='shrink-0 rounded-[18px] overflow-hidden bg-[#111]';
+      d.style.width='min('+sz[0]+'px,72vw)';d.style.height=sz[1]+'px';
+      if(oculta)d.setAttribute('aria-hidden','true');
+      var i=document.createElement('img');
+      i.loading='lazy';i.draggable=false;i.alt=oculta?'':'Dejota galería';
+      i.className='w-full h-full object-cover pointer-events-none';
+      i.src=s;i.onerror=function(){this.src=s.toLowerCase()};
+      d.appendChild(i);track.appendChild(d);
+    });
+  }
+  tanda(false);tanda(true);
+  var x=0,mitad=0,arrastrando=false,ultimoX=0,movio=0,pausa=false,ultimoT=performance.now();
+  var quieto=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function medir(){mitad=track.scrollWidth/2;}
+  medir();window.addEventListener('resize',medir);
+  function paso(t){
+    var dt=Math.min(50,t-ultimoT);ultimoT=t;
+    if(!arrastrando&&!pausa&&!quieto&&mitad>0){x-=dt*0.045;}
+    if(mitad>0){while(x<=-mitad)x+=mitad;while(x>0)x-=mitad;}
+    track.style.transform='translate3d('+x+'px,0,0)';
+    requestAnimationFrame(paso);
+  }
+  requestAnimationFrame(paso);
+  box.addEventListener('pointerdown',function(e){arrastrando=true;movio=0;ultimoX=e.clientX;box.setPointerCapture(e.pointerId);});
+  box.addEventListener('pointermove',function(e){if(!arrastrando)return;var dx=e.clientX-ultimoX;ultimoX=e.clientX;x+=dx;movio+=Math.abs(dx);});
+  function soltar(){arrastrando=false;}
+  box.addEventListener('pointerup',soltar);box.addEventListener('pointercancel',soltar);
+  box.addEventListener('mouseenter',function(){pausa=true;});
+  box.addEventListener('mouseleave',function(){pausa=false;});
+  box.addEventListener('click',function(){if(movio<8){var b=document.getElementById('openG');if(b)b.click();}});
+})();
 // Flecha normal + chispitas fluidas (25 dic 2026, pedido de Dejota):
 // cursor del sistema, sin punto ni anillo. Fisica por delta de tiempo
 // (igual a 60/120 Hz), nacimiento interpolado segun distancia recorrida,
