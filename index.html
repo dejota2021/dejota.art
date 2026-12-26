@@ -11,6 +11,28 @@
   body{background:#fff;color:#000}
   .mute-type{font-family:'Playfair Display',serif;font-style:italic;font-weight:700;color:#9d0a0a}
   @media (pointer: fine){ *{cursor:none !important} a,button{cursor:none !important} }
+  /* Bienvenida 3D + saludo nombre/ciudad (25 dic 2026, pedido de Dejota) */
+  #bienvenida{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(255,255,255,.35);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);transition:opacity .6s ease,visibility .6s}
+  #bienvenida.fuera{opacity:0;visibility:hidden;pointer-events:none}
+  #bienvenida .escena{perspective:1100px;width:min(430px,92vw)}
+  #tarjeta3d{position:relative;transform-style:preserve-3d;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(245,245,245,.78));border:1px solid rgba(0,0,0,.12);border-radius:28px;padding:42px 36px 36px;text-align:center;box-shadow:0 40px 90px rgba(0,0,0,.28),0 12px 28px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.9);will-change:transform}
+  #tarjeta3d:before{content:"";position:absolute;inset:0;border-radius:28px;background:radial-gradient(420px circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.75),transparent 55%);pointer-events:none}
+  #tarjeta3d .capa{transform:translateZ(46px)}
+  #tarjeta3d .capa2{transform:translateZ(30px)}
+  #tarjeta3d input{transform:translateZ(34px)}
+  #tarjeta3d button{transform:translateZ(54px)}
+  #nombreInput{width:100%;background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.22);border-radius:999px;padding:14px 20px;font-size:16px;text-align:center;outline:none;color:#000}
+  #nombreInput:focus{border-color:#000;box-shadow:0 10px 26px rgba(0,0,0,.14)}
+  #entrarBtn{margin-top:16px;width:100%;background:#000;color:#fff;border-radius:999px;padding:15px 20px;font-size:11px;letter-spacing:.35em;text-transform:uppercase;box-shadow:0 18px 34px rgba(0,0,0,.3);transition:transform .2s,box-shadow .2s}
+  #entrarBtn:hover{box-shadow:0 24px 42px rgba(0,0,0,.36)}
+  .sacudir{animation:sacudir .4s ease}
+  @keyframes sacudir{0%,100%{margin-left:0}25%{margin-left:-8px}75%{margin-left:8px}}
+  /* Título saludo: letra negra espaciada igual que S L Q T C E F k * M O O D */
+  #saludoTitulo{color:#000;text-transform:uppercase;text-align:center;font-weight:500;letter-spacing:.38em;text-indent:.38em;line-height:1.9;font-size:clamp(13px,2.1vw,25px);padding:26px 18px 8px;min-height:88px;opacity:0;transition:opacity .9s ease}
+  #saludoTitulo.visible{opacity:1}
+  /* Mensaje pie de página con nombre + ciudad */
+  #pieSaludo{position:fixed;left:50%;bottom:18px;transform:translate(-50%,90px);z-index:150;max-width:94vw;background:rgba(0,0,0,.82);color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:12px 22px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;text-align:center;box-shadow:0 20px 44px rgba(0,0,0,.35);transition:transform .7s cubic-bezier(.2,.9,.25,1.2);white-space:normal}
+  #pieSaludo.visible{transform:translate(-50%,0)}
 </style>
 </head>
 <body class="bg-white antialiased">
@@ -19,7 +41,24 @@
  <button id="openG" class="text-[11px] tracking-[0.25em] uppercase px-5 py-2 rounded-full border border-black/15 hover:bg-black/5">GALERÍA</button>
 </nav>
 
+<!-- Bienvenida: fondo difuminado + ventana 3D que pide el nombre -->
+<div id="bienvenida" role="dialog" aria-modal="true" aria-label="Bienvenida">
+  <div class="escena">
+    <div id="tarjeta3d">
+      <div class="capa text-[11px] tracking-[0.4em] uppercase opacity-60">DEJOTA®</div>
+      <div class="capa mt-5 text-[26px] md:text-[30px] leading-tight font-medium tracking-[0.08em] uppercase">¿Cómo te llamas?</div>
+      <p class="capa2 mt-3 text-[12px] tracking-[0.18em] uppercase opacity-50">Entra y la página te saluda</p>
+      <form id="formNombre" class="mt-7">
+        <input id="nombreInput" type="text" autocomplete="name" maxlength="40" placeholder="Tu nombre" aria-label="Tu nombre">
+        <button id="entrarBtn" type="submit">Entrar</button>
+      </form>
+    </div>
+  </div>
+</div>
+<div id="pieSaludo" aria-live="polite"></div>
+
 <section class="w-full bg-white pt-16 md:pt-20 text-center">
+  <h1 id="saludoTitulo"></h1>
   <img src="https://cdn.jsdelivr.net/gh/dejota2021/dejota-musica@main/assets/dejota-epk.jpg" alt="Dejota" class="w-full max-w-[1500px] mx-auto block">
 </section>
 
@@ -107,15 +146,56 @@ videoWrap.addEventListener('click', () => {
 // (así cuenta en YouTube y en Actividad).
 (function(){
   var API="https://play.dejota.art/api/actividad";
+  var nombreVisitante="Visitante", ciudadVisitante="";
   function disp(){var u=navigator.userAgent;return /iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Macintosh/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Web";}
   function enviar(evento,cancion){
-    try{fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({
-      nombre:"Visitante",evento:evento,cancion:cancion||"—",album:"Página dejota.art",
+    try{return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({
+      nombre:nombreVisitante,evento:evento,cancion:cancion||"—",album:"Página dejota.art",
       fuente:"pagina-dejota-art",enlaceTitulo:"Página dejota.art",dispositivo:disp(),
       horaBogota:new Date().toLocaleString("es-CO",{timeZone:"America/Bogota"}),ts:Date.now()
-    })}).catch(function(){});}catch(e){}
+    })}).then(function(r){return r.json().catch(function(){return{}})})
+      .catch(function(){return{}});}catch(e){return Promise.resolve({});}
   }
-  enviar("entrada");
+  // Bienvenida 3D (25 dic 2026): fondo difuminado, ventana que pide el
+  // nombre; al entrar, saludo con nombre+ciudad como título sobre la
+  // foto (letra negra espaciada) y como pie de página.
+  var PAISES={CO:"Colombia",VE:"Venezuela",US:"Estados Unidos",MX:"México",ES:"España",AR:"Argentina",CL:"Chile",PE:"Perú",EC:"Ecuador",PA:"Panamá",DO:"República Dominicana",PR:"Puerto Rico",BR:"Brasil",CA:"Canadá",GB:"Reino Unido",FR:"Francia",DE:"Alemania",IT:"Italia",NL:"Países Bajos",UY:"Uruguay",BO:"Bolivia",PY:"Paraguay",CR:"Costa Rica",GT:"Guatemala",HN:"Honduras",SV:"El Salvador",NI:"Nicaragua",CU:"Cuba"};
+  function pintarSaludo(){
+    var msg=nombreVisitante+", gracias por mirar esta página"+(ciudadVisitante?" desde "+ciudadVisitante:"");
+    var t=document.getElementById("saludoTitulo"),p=document.getElementById("pieSaludo");
+    if(t){t.textContent=msg;t.classList.add("visible");}
+    if(p){p.textContent=msg;p.classList.add("visible");}
+  }
+  var overlay=document.getElementById("bienvenida"),tarjeta=document.getElementById("tarjeta3d"),
+      input=document.getElementById("nombreInput"),form=document.getElementById("formNombre");
+  try{var guardado=localStorage.getItem("dejota-nombre");if(guardado&&input)input.value=guardado;}catch(e){}
+  if(tarjeta){
+    var inclinar=function(x,y){
+      var r=tarjeta.getBoundingClientRect();
+      var px=(x-r.left)/r.width-.5, py=(y-r.top)/r.height-.5;
+      tarjeta.style.transform="rotateY("+(px*16)+"deg) rotateX("+(-py*14)+"deg)";
+      tarjeta.style.setProperty("--mx",((px+.5)*100)+"%");
+      tarjeta.style.setProperty("--my",((py+.5)*100)+"%");
+    };
+    addEventListener("mousemove",function(e){if(overlay&&!overlay.classList.contains("fuera"))inclinar(e.clientX,e.clientY);});
+    addEventListener("touchmove",function(e){var t=e.touches[0];if(t&&overlay&&!overlay.classList.contains("fuera"))inclinar(t.clientX,t.clientY);},{passive:true});
+  }
+  if(form)form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var n=(input.value||"").trim().replace(/\s+/g," ").slice(0,40);
+    if(!n){input.classList.remove("sacudir");void input.offsetWidth;input.classList.add("sacudir");input.focus();return;}
+    nombreVisitante=n.charAt(0).toUpperCase()+n.slice(1);
+    try{localStorage.setItem("dejota-nombre",nombreVisitante);}catch(err){}
+    if(overlay)overlay.classList.add("fuera");
+    pintarSaludo();
+    enviar("entrada").then(function(d){
+      if(d&&d.ciudad){
+        ciudadVisitante=d.ciudad+(d.pais&&PAISES[d.pais]?", "+PAISES[d.pais]:"");
+        pintarSaludo();
+      }
+    });
+  });
+  if(input)setTimeout(function(){try{input.focus({preventScroll:true});}catch(e){input.focus();}},350);
   // Reproducción con clic (25 dic 2026): sin autoplay; el clic carga
   // el video con sonido, así cuenta en YouTube y en Actividad.
   var wrap=document.getElementById("manifiestoWrap"),contado=false;
