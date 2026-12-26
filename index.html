@@ -34,6 +34,8 @@
   #saludoTitulo.visible{opacity:1}
   #recuerda{min-height:52px;color:#000;text-align:center;font-weight:400;letter-spacing:.12em;line-height:1.9;font-size:clamp(12px,1.6vw,18px);padding:2px 18px 18px;opacity:0;transition:opacity .9s ease .25s}
   #recuerda.visible{opacity:1}
+  /* Líneas rojas separadoras (26 dic 2026, pedido de Dejota) */
+  .linea-roja{width:min(760px,94vw);height:3px;background:#b3001b;margin:26px auto;border-radius:999px}
  /* Si Me Baila automatico al entrar: reproductor dentro de SPOTIFY / TOP TRACKS, sin barra arriba */
  #spotifySiMeBaila{margin-top:12px;min-height:80px}
  #spotifySiMeBaila iframe{border-radius:12px}
@@ -42,7 +44,6 @@
 <body class="bg-white antialiased bienvenida-abierta">
 <nav class="fixed top-0 w-full z-40 flex justify-between items-center px-6 md:px-10 py-5 bg-white/70 backdrop-blur-xl border-b border-black/5">
  <span class="font-bold tracking-[0.2em] text-[12px]">DEJOTA®</span>
- <button id="openG" class="text-[11px] tracking-[0.25em] uppercase px-5 py-2 rounded-full border border-black/15 hover:bg-black/5">GALERÍA</button>
 </nav>
 
 <!-- Bienvenida: fondo difuminado + ventana 3D que pide el nombre -->
@@ -64,7 +65,9 @@
   <div role="img" aria-label="dejota" class="mx-auto w-[min(680px,88vw)] aspect-[670/340] bg-no-repeat" style="background-image:url('https://cdn.jsdelivr.net/gh/dejota2021/dejota-musica@main/assets/dejota-epk.jpg');background-size:286.6% auto;background-position:84% 48.6%"></div>
   <h1 id="saludoTitulo"></h1>
   <p id="recuerda"></p>
-  <div role="img" aria-label="Dejota — SLQTCEFk MOOD" class="mx-auto w-[min(760px,94vw)] aspect-[810/820] bg-no-repeat" style="background-image:url('https://cdn.jsdelivr.net/gh/dejota2021/dejota-musica@main/assets/dejota-epk.jpg');background-size:237% auto;background-position:8.1% 57.7%"></div>
+  <div class="linea-roja" aria-hidden="true"></div>
+  <img src="https://cdn.jsdelivr.net/gh/dejota2021/dejota-musica@9f0222b/assets/portada-2026.jpg" alt="Dejota" class="mx-auto w-[min(760px,94vw)] aspect-square object-cover block" width="1400" height="1400">
+  <div class="linea-roja" aria-hidden="true"></div>
 </section>
 
 <section class="relative w-full bg-black">
@@ -155,25 +158,44 @@ all.forEach(s=>{const w=document.createElement('div');w.className='rounded-[18px
     });
   }
   tanda(false);tanda(true);
-  var x=0,mitad=0,arrastrando=false,ultimoX=0,movio=0,pausa=false,ultimoT=performance.now();
+  // 26 dic 2026: con el mouse encima sigue corriendo; solo para al dar
+  // clic y mantener/arrastrar, y al soltar sigue en la dirección del
+  // arrastre (con su impulso, que vuelve suave a la velocidad base).
+  var x=0,mitad=0,arrastrando=false,ultimoX=0,movio=0,ultimoT=performance.now();
+  var BASE=0.045,direccion=-1,velocidad=BASE,vx=0,ultimoMovT=0;
   var quieto=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function medir(){mitad=track.scrollWidth/2;}
   medir();window.addEventListener('resize',medir);
   function paso(t){
     var dt=Math.min(50,t-ultimoT);ultimoT=t;
-    if(!arrastrando&&!pausa&&!quieto&&mitad>0){x-=dt*0.045;}
+    if(!arrastrando&&!quieto&&mitad>0){
+      x+=direccion*velocidad*dt;
+      velocidad+=(BASE-velocidad)*Math.min(1,dt*0.0012);
+    }
     if(mitad>0){while(x<=-mitad)x+=mitad;while(x>0)x-=mitad;}
     track.style.transform='translate3d('+x+'px,0,0)';
     requestAnimationFrame(paso);
   }
   requestAnimationFrame(paso);
-  box.addEventListener('pointerdown',function(e){arrastrando=true;movio=0;ultimoX=e.clientX;box.setPointerCapture(e.pointerId);});
-  box.addEventListener('pointermove',function(e){if(!arrastrando)return;var dx=e.clientX-ultimoX;ultimoX=e.clientX;x+=dx;movio+=Math.abs(dx);});
-  function soltar(){arrastrando=false;}
+  box.addEventListener('pointerdown',function(e){
+    arrastrando=true;movio=0;vx=0;ultimoX=e.clientX;ultimoMovT=performance.now();
+    try{box.setPointerCapture(e.pointerId);}catch(err){}
+  });
+  box.addEventListener('pointermove',function(e){
+    if(!arrastrando)return;
+    var ahora=performance.now(),dx=e.clientX-ultimoX,dt=Math.max(1,ahora-ultimoMovT);
+    ultimoX=e.clientX;ultimoMovT=ahora;x+=dx;movio+=Math.abs(dx);
+    if(dx!==0)vx=vx*0.65+(dx/dt)*0.35;
+  });
+  function soltar(){
+    if(!arrastrando)return;
+    arrastrando=false;
+    if(movio>=8&&vx!==0){
+      direccion=vx>0?1:-1;
+      velocidad=Math.max(BASE,Math.min(0.35,Math.abs(vx)));
+    }
+  }
   box.addEventListener('pointerup',soltar);box.addEventListener('pointercancel',soltar);
-  box.addEventListener('mouseenter',function(){pausa=true;});
-  box.addEventListener('mouseleave',function(){pausa=false;});
-  box.addEventListener('click',function(){if(movio<8){var b=document.getElementById('openG');if(b)b.click();}});
 })();
 // Flecha normal + chispitas fluidas (25 dic 2026, pedido de Dejota):
 // cursor del sistema, sin punto ni anillo. Fisica por delta de tiempo
@@ -224,8 +246,8 @@ if(!sinMovimiento){
   addEventListener('pointerdown',e=>{for(let k=0;k<10;k++)chispa(e.clientX,e.clientY,true);arrancar();},{passive:true});
   addEventListener('pointerleave',()=>{lastX=lastY=null;});
 }
-document.getElementById('openG').onclick=()=>{gal.style.transform='translateY(0)';document.body.style.overflow='hidden';gOpen=true};
-document.getElementById('closeG').onclick=()=>{gal.style.transform='translateY(100%)';document.body.style.overflow='';gOpen=false};
+var closeGBtn=document.getElementById('closeG');
+if(closeGBtn)closeGBtn.onclick=()=>{gal.style.transform='translateY(100%)';document.body.style.overflow='';gOpen=false};
 
 const videoWrap = document.getElementById('videoWrap');
 videoWrap.addEventListener('click', () => {
