@@ -29,9 +29,6 @@
   /* Título saludo: letra negra espaciada igual que S L Q T C E F k * M O O D */
   #saludoTitulo{color:#000;text-transform:uppercase;text-align:center;font-weight:500;letter-spacing:.38em;text-indent:.38em;line-height:1.9;font-size:clamp(13px,2.1vw,25px);padding:26px 18px 8px;min-height:88px;opacity:0;transition:opacity .9s ease}
   #saludoTitulo.visible{opacity:1}
-  /* Mensaje pie de página con nombre + ciudad */
-  #pieSaludo{position:fixed;left:50%;bottom:18px;transform:translate(-50%,90px);z-index:150;max-width:94vw;background:rgba(0,0,0,.82);color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:12px 22px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;text-align:center;box-shadow:0 20px 44px rgba(0,0,0,.35);transition:transform .7s cubic-bezier(.2,.9,.25,1.2);white-space:normal}
-  #pieSaludo.visible{transform:translate(-50%,0)}
  /* Si Me Baila automatico al entrar: reproductor dentro de SPOTIFY / TOP TRACKS, sin barra arriba */
  #spotifySiMeBaila{margin-top:12px;min-height:80px}
  #spotifySiMeBaila iframe{border-radius:12px}
@@ -57,7 +54,6 @@
     </div>
   </div>
 </div>
-<div id="pieSaludo" aria-live="polite"></div>
 
 <section class="w-full bg-white pt-16 md:pt-20 text-center">
   <h1 id="saludoTitulo"></h1>
@@ -210,13 +206,12 @@ videoWrap.addEventListener('click', () => {
   }
   // Bienvenida 3D (25 dic 2026): fondo difuminado, ventana que pide el
   // nombre; al entrar, saludo con nombre+ciudad como título sobre la
-  // foto (letra negra espaciada) y como pie de página.
+  // foto (letra negra espaciada, TODO EN MAYUSCULAS, solo ahi: sin pie fijo).
   var PAISES={CO:"Colombia",VE:"Venezuela",US:"Estados Unidos",MX:"México",ES:"España",AR:"Argentina",CL:"Chile",PE:"Perú",EC:"Ecuador",PA:"Panamá",DO:"República Dominicana",PR:"Puerto Rico",BR:"Brasil",CA:"Canadá",GB:"Reino Unido",FR:"Francia",DE:"Alemania",IT:"Italia",NL:"Países Bajos",UY:"Uruguay",BO:"Bolivia",PY:"Paraguay",CR:"Costa Rica",GT:"Guatemala",HN:"Honduras",SV:"El Salvador",NI:"Nicaragua",CU:"Cuba"};
   function pintarSaludo(){
     var msg=nombreVisitante+", gracias por mirar esta página"+(ciudadVisitante?" desde "+ciudadVisitante:"");
-    var t=document.getElementById("saludoTitulo"),p=document.getElementById("pieSaludo");
-    if(t){t.textContent=msg;t.classList.add("visible");}
-    if(p){p.textContent=msg;p.classList.add("visible");}
+    var t=document.getElementById("saludoTitulo");
+    if(t){t.textContent=msg.toUpperCase();t.classList.add("visible");}
   }
   var overlay=document.getElementById("bienvenida"),tarjeta=document.getElementById("tarjeta3d"),
       input=document.getElementById("nombreInput"),form=document.getElementById("formNombre");
