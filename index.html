@@ -33,6 +33,9 @@
   /* Mensaje pie de página con nombre + ciudad */
   #pieSaludo{position:fixed;left:50%;bottom:18px;transform:translate(-50%,90px);z-index:150;max-width:94vw;background:rgba(0,0,0,.82);color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:12px 22px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;text-align:center;box-shadow:0 20px 44px rgba(0,0,0,.35);transition:transform .7s cubic-bezier(.2,.9,.25,1.2);white-space:normal}
   #pieSaludo.visible{transform:translate(-50%,0)}
+ #spotifyManifiesto{max-width:560px;margin:0 auto;padding:2px 18px 20px;display:none}
+ #spotifyManifiesto.visible{display:block}
+ #spotifyManifiesto iframe{border-radius:12px}
 </style>
 </head>
 <body class="bg-white antialiased">
@@ -59,6 +62,7 @@
 
 <section class="w-full bg-white pt-16 md:pt-20 text-center">
   <h1 id="saludoTitulo"></h1>
+  <div id="spotifyManifiesto" aria-label="Manifiesto en Spotify"></div>
   <img src="https://cdn.jsdelivr.net/gh/dejota2021/dejota-musica@main/assets/dejota-epk.jpg" alt="Dejota" class="w-full max-w-[1500px] mx-auto block">
 </section>
 
@@ -96,7 +100,7 @@
     <div class="relative w-full bg-[#121212] rounded-[20px] overflow-hidden p-3 flex flex-col min-h-[400px] lg:min-h-[520px]">
       <div class="flex justify-between items-center px-2 pb-3"><span class="text-white/50 text-[10px] tracking-[0.3em] uppercase">SPOTIFY / TOP TRACKS</span><span class="w-2 h-2 bg-[#1DB954] rounded-full animate-pulse"></span></div>
       <div class="relative flex-1 overflow-hidden rounded-[12px] min-h-[320px]">
-        <iframe src="https://open.spotify.com/embed/artist/5NpCde9H57MxIZqbmfkElY?utm_source=generator&theme=0" width="100%" class="absolute inset-0 w-full h-full border-0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Dejota2021 en Spotify"></iframe>
+        <iframe id="spotifyTop" src="https://open.spotify.com/embed/artist/5NpCde9H57MxIZqbmfkElY?utm_source=generator&theme=0" width="100%" class="absolute inset-0 w-full h-full border-0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Dejota2021 en Spotify"></iframe>
       </div>
     </div>
   </div>
@@ -127,6 +131,7 @@ const canvas=document.getElementById('pc'),ctx=canvas.getContext('2d'),dot=docum
 
 const videoWrap = document.getElementById('videoWrap');
 videoWrap.addEventListener('click', () => {
+  if(window.__detenerManifiesto)window.__detenerManifiesto();
   const iframe = document.createElement('iframe');
   iframe.className = 'w-full h-full absolute inset-0';
   iframe.src = 'https://www.youtube.com/embed/vFhUfgFUBVk?autoplay=1&rel=0&modestbranding=1&controls=1&playsinline=1';
@@ -180,6 +185,34 @@ videoWrap.addEventListener('click', () => {
     addEventListener("mousemove",function(e){if(overlay&&!overlay.classList.contains("fuera"))inclinar(e.clientX,e.clientY);});
     addEventListener("touchmove",function(e){var t=e.touches[0];if(t&&overlay&&!overlay.classList.contains("fuera"))inclinar(t.clientX,t.clientY);},{passive:true});
   }
+
+  // Manifiesto desde Spotify automático al entrar (25 dic 2026, pedido
+  // de Dejota; reemplaza Nena): el clic en Entrar es el gesto que permite
+  // el audio. Se detiene al dar play a otra cosa (video, Manifiesto
+  // oficial o el reproductor Spotify de abajo).
+  var spController=null,spQuiereSonar=false,spContado=false;
+  var spCaja=document.getElementById("spotifyManifiesto");
+  function detenerManifiesto(){spQuiereSonar=false;try{if(spController)spController.pause();}catch(e){}}
+  window.__detenerManifiesto=detenerManifiesto;
+  function reproducirManifiesto(){
+    spQuiereSonar=true;
+    if(spCaja)spCaja.classList.add("visible");
+    try{if(spController)spController.play();}catch(e){}
+    if(!spContado){spContado=true;enviar("play","Manifiesto — Spotify");}
+  }
+  window.onSpotifyIframeApiReady=function(IFrameAPI){
+    var el=document.getElementById("spotifyManifiesto");
+    if(!el)return;
+    IFrameAPI.createController(el,{uri:"spotify:track:4tKirrQXJtgr0ZZ0O3qrKQ",width:"100%",height:"80",theme:"0"},function(c){
+      spController=c;
+      if(spQuiereSonar){try{c.play();}catch(e){}}
+    });
+  };
+  (function(){var sc=document.createElement("script");sc.src="https://open.spotify.com/embed/iframe-api/v1";sc.async=true;document.body.appendChild(sc);})();
+  addEventListener("blur",function(){setTimeout(function(){
+    var a=document.activeElement;
+    if(a&&a.id==="spotifyTop")detenerManifiesto();
+  },60);});
   if(form)form.addEventListener("submit",function(e){
     e.preventDefault();
     var n=(input.value||"").trim().replace(/\s+/g," ").slice(0,40);
@@ -188,6 +221,7 @@ videoWrap.addEventListener('click', () => {
     try{localStorage.setItem("dejota-nombre",nombreVisitante);}catch(err){}
     if(overlay)overlay.classList.add("fuera");
     pintarSaludo();
+    reproducirManifiesto();
     enviar("entrada").then(function(d){
       if(d&&d.ciudad){
         ciudadVisitante=d.ciudad+(d.pais&&PAISES[d.pais]?", "+PAISES[d.pais]:"");
@@ -200,6 +234,7 @@ videoWrap.addEventListener('click', () => {
   // el video con sonido, así cuenta en YouTube y en Actividad.
   var wrap=document.getElementById("manifiestoWrap"),contado=false;
   if(wrap)wrap.addEventListener("click",function(){
+    detenerManifiesto();
     var frame=document.createElement("iframe");
     frame.src="https://www.youtube.com/embed/qn0Jzou5XvQ?autoplay=1&rel=0&modestbranding=1&controls=1&playsinline=1";
     frame.title="Dejota — Manifiesto";
