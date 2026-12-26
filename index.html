@@ -58,7 +58,7 @@
 
 <section class="w-full bg-white pt-16 md:pt-20 text-center">
   <h1 id="saludoTitulo"></h1>
-  <p id="recuerda">recuerda: el arte es para mejorarte. Sentir diferente para pensar y actuar diferente. Gracias.</p>
+  <p id="recuerda"></p>
   <img src="https://cdn.jsdelivr.net/gh/dejota2021/dejota-musica@main/assets/dejota-epk.jpg" alt="Dejota" class="w-full max-w-[1500px] mx-auto block">
 </section>
 
@@ -213,7 +213,7 @@ videoWrap.addEventListener('click', () => {
   function pintarSaludo(){
     var msg=nombreVisitante+", gracias por mirar esta página"+(ciudadVisitante?" desde "+ciudadVisitante:"");
     var t=document.getElementById("saludoTitulo");
-    if(t){t.textContent=msg.toUpperCase();t.classList.add("visible");} var r=document.getElementById("recuerda"); if(r)r.classList.add("visible");
+    if(t){t.textContent=msg.toUpperCase();t.classList.add("visible");} var r=document.getElementById("recuerda"); if(r){var F=["recuerda: el arte es para mejorarte. Sentir diferente para pensar y actuar diferente.", "recuerda: tu norte no se negocia con el ruido de nadie.", "recuerda: soltar también es crear.", "recuerda: el miedo no decide por ti.", "recuerda: hazlo con verdad, aunque tiemble la mano.", "recuerda: crear es tu forma de volver a ti.", "recuerda: no esperes sentirte listo para empezar.", "recuerda: tu voz vale cuando es tuya.", "recuerda: lo que haces con amor se nota sin explicarlo.", "recuerda: tu camino no tiene que parecerse al de nadie.", "recuerda: volver a ti también es avanzar.", "recuerda: la constancia callada también construye.", "recuerda: no todo lo que duele te define.", "recuerda: tu verdad no necesita volumen, necesita raíz.", "recuerda: crear hoy es cuidarte mañana.", "recuerda: lo tuyo encuentra a los tuyos.", "recuerda: respira, decide y sigue.", "recuerda: eres más que el día difícil."];var ult=-1; try{ult=parseInt(localStorage.getItem("recuerdaUlt")||"-1",10);}catch(e){}var i; do{i=Math.floor(Math.random()*F.length);}while(F.length>1&&i===ult);try{localStorage.setItem("recuerdaUlt",String(i));}catch(e){}r.textContent=F[i]; r.classList.add("visible");}
   }
   var overlay=document.getElementById("bienvenida"),tarjeta=document.getElementById("tarjeta3d"),
       input=document.getElementById("nombreInput"),form=document.getElementById("formNombre");
