@@ -6,9 +6,12 @@
 <title>dejota</title>
 <link rel="icon" type="image/png" href="img/dejota_logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<script>try{history.scrollRestoration="manual";}catch(e){}window.scrollTo(0,0);</script>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
-  body{background:#fff;color:#000}
+  html{scroll-behavior:auto}
+  body{background:#fff;color:#000;overflow-anchor:none}
+  body.bienvenida-abierta{overflow:hidden}
   .mute-type{font-family:'Playfair Display',serif;font-style:italic;font-weight:700;color:#9d0a0a}
   /* Bienvenida 3D + saludo nombre/ciudad (25 dic 2026, pedido de Dejota) */
   #bienvenida{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(255,255,255,.35);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);transition:opacity .6s ease,visibility .6s}
@@ -29,14 +32,14 @@
   /* Título saludo: letra negra espaciada igual que S L Q T C E F k * M O O D */
   #saludoTitulo{color:#000;text-transform:uppercase;text-align:center;font-weight:500;letter-spacing:.38em;text-indent:.38em;line-height:1.9;font-size:clamp(13px,2.1vw,25px);padding:26px 18px 8px;min-height:88px;opacity:0;transition:opacity .9s ease}
   #saludoTitulo.visible{opacity:1}
-  #recuerda{color:#000;text-align:center;font-weight:400;letter-spacing:.12em;line-height:1.9;font-size:clamp(12px,1.6vw,18px);padding:2px 18px 18px;opacity:0;transition:opacity .9s ease .25s}
+  #recuerda{min-height:52px;color:#000;text-align:center;font-weight:400;letter-spacing:.12em;line-height:1.9;font-size:clamp(12px,1.6vw,18px);padding:2px 18px 18px;opacity:0;transition:opacity .9s ease .25s}
   #recuerda.visible{opacity:1}
  /* Si Me Baila automatico al entrar: reproductor dentro de SPOTIFY / TOP TRACKS, sin barra arriba */
  #spotifySiMeBaila{margin-top:12px;min-height:80px}
  #spotifySiMeBaila iframe{border-radius:12px}
 </style>
 </head>
-<body class="bg-white antialiased">
+<body class="bg-white antialiased bienvenida-abierta">
 <nav class="fixed top-0 w-full z-40 flex justify-between items-center px-6 md:px-10 py-5 bg-white/70 backdrop-blur-xl border-b border-black/5">
  <span class="font-bold tracking-[0.2em] text-[12px]">DEJOTA®</span>
  <button id="openG" class="text-[11px] tracking-[0.25em] uppercase px-5 py-2 rounded-full border border-black/15 hover:bg-black/5">GALERÍA</button>
@@ -217,6 +220,14 @@ videoWrap.addEventListener('click', () => {
   }
   var overlay=document.getElementById("bienvenida"),tarjeta=document.getElementById("tarjeta3d"),
       input=document.getElementById("nombreInput"),form=document.getElementById("formNombre");
+  // Empezar desde arriba del todo (25 dic 2026): en iPhone el foco del
+  // input/teclado y la restauracion de scroll dejaban la pagina corrida
+  // y el saludo fuera de pantalla. Forzar inicio al cargar y al entrar.
+  function irArriba(){try{window.scrollTo(0,0);}catch(e){}try{document.documentElement.scrollTop=0;document.body.scrollTop=0;}catch(e){}}
+  function irArribaSeguido(){irArriba();requestAnimationFrame(irArriba);[50,150,350,700,1100].forEach(function(ms){setTimeout(irArriba,ms);});}
+  irArribaSeguido();
+  addEventListener("pageshow",function(){if(overlay&&!overlay.classList.contains("fuera"))irArribaSeguido();});
+  addEventListener("load",function(){if(overlay&&!overlay.classList.contains("fuera"))irArriba();});
   try{var guardado=localStorage.getItem("dejota-nombre");if(guardado&&input)input.value=guardado;}catch(e){}
   if(tarjeta){
     var inclinar=function(x,y){
@@ -260,20 +271,25 @@ videoWrap.addEventListener('click', () => {
   if(form)form.addEventListener("submit",function(e){
     e.preventDefault();
     var n=(input.value||"").trim().replace(/\s+/g," ").slice(0,40);
-    if(!n){input.classList.remove("sacudir");void input.offsetWidth;input.classList.add("sacudir");input.focus();return;}
+    if(!n){input.classList.remove("sacudir");void input.offsetWidth;input.classList.add("sacudir");try{input.focus({preventScroll:true});}catch(e){}return;}
     nombreVisitante=n.charAt(0).toUpperCase()+n.slice(1);
     try{localStorage.setItem("dejota-nombre",nombreVisitante);}catch(err){}
+    try{input.blur();}catch(err){}
+    document.body.classList.remove("bienvenida-abierta");
+    irArriba();
     if(overlay)overlay.classList.add("fuera");
     pintarSaludo();
+    irArribaSeguido();
     reproducirSiMeBaila();
+    irArribaSeguido();
     enviar("entrada").then(function(d){
       if(d&&d.ciudad){
         ciudadVisitante=d.ciudad+(d.pais&&PAISES[d.pais]?", "+PAISES[d.pais]:"");
-        pintarSaludo();
+        pintarSaludo();irArriba();
       }
     });
   });
-  if(input)setTimeout(function(){try{input.focus({preventScroll:true});}catch(e){input.focus();}},350);
+  if(input&&window.matchMedia&&matchMedia("(pointer:fine)").matches)setTimeout(function(){try{input.focus({preventScroll:true});}catch(e){}irArriba();},350);
   // Reproducción con clic (25 dic 2026): sin autoplay; el clic carga
   // el video con sonido, así cuenta en YouTube y en Actividad.
   var wrap=document.getElementById("manifiestoWrap"),contado=false;
