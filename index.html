@@ -58,9 +58,9 @@
   #saludoTitulo.visible{opacity:1}
   #recuerda{min-height:44px;color:var(--fg);text-align:center;font-weight:400;letter-spacing:.1em;line-height:2;font-size:clamp(11px,1.05vw,13px);padding:2px 24px 72px;max-width:760px;margin:0 auto;opacity:0;transition:opacity .9s ease .25s}
   #recuerda.visible{opacity:1}
- /* Si Me Baila automatico al entrar: reproductor dentro de SPOTIFY / TOP TRACKS, sin barra arriba */
- #spotifySiMeBaila{margin-top:12px;min-height:80px}
- #spotifySiMeBaila iframe{border-radius:12px}
+ /* Manifiesto YouTube automatico al entrar (26 dic 2026): sonido principal */
+ #manifiestoSonido{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;background:#fff;color:#000;border-radius:999px;padding:12px 22px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;box-shadow:0 14px 34px rgba(0,0,0,.45);display:none}
+ #manifiestoSonido.visible{display:block}
 </style>
 </head>
 <body class="bg-black text-white antialiased bienvenida-abierta">
@@ -92,6 +92,9 @@
 
 <section class="relative w-full bg-black">
   <div id="manifiestoWrap" class="relative w-full aspect-video max-h-[92vh] overflow-hidden cursor-pointer group">
+    <div id="manifiestoPlayer" class="absolute inset-0 w-full h-full" style="display:none"></div>
+    <button id="manifiestoSonido" type="button">Activar sonido</button>
+    <div id="manifiestoFachada" class="absolute inset-0">
     <img src="https://img.youtube.com/vi/qn0Jzou5XvQ/maxresdefault.jpg" alt="Dejota — Manifiesto" class="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:opacity-100 transition duration-500">
     <div class="absolute inset-0 bg-black/25 group-hover:bg-black/10 transition"></div>
     <div class="absolute inset-0 flex flex-col items-center justify-center gap-4">
@@ -99,6 +102,7 @@
         <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" class="ml-[4px]"><path d="M8 5.14v14l11-7-11-7z"/></svg>
       </div>
       <span class="text-white text-[10px] tracking-[0.35em] uppercase">Click para reproducir</span>
+    </div>
     </div>
   </div>
   <p class="text-white/50 text-[10px] tracking-[0.35em] uppercase text-center py-4">Manifiesto — video oficial</p>
@@ -134,7 +138,6 @@
       <div class="relative flex-1 overflow-hidden rounded-[12px] min-h-[320px]">
         <iframe id="spotifyTop" src="https://open.spotify.com/embed/artist/5NpCde9H57MxIZqbmfkElY?utm_source=generator&theme=0" width="100%" class="absolute inset-0 w-full h-full border-0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Dejota2021 en Spotify"></iframe>
       </div>
-      <div id="spotifySiMeBaila" aria-label="Si Me Baila en Spotify"></div>
     </div>
   </div>
 </section>
@@ -333,32 +336,82 @@ videoWrap.addEventListener('click', () => {
     addEventListener("touchmove",function(e){var t=e.touches[0];if(t&&overlay&&!overlay.classList.contains("fuera"))inclinar(t.clientX,t.clientY);},{passive:true});
   }
 
-  // Si Me Baila desde Spotify automatico al entrar (25 dic 2026, pedido
-  // de Dejota; reemplaza Manifiesto, cuya barra roja de arriba se elimino:
-  // Manifiesto se reproduce desde SPOTIFY / TOP TRACKS). El clic en Entrar
-  // es el gesto que permite el audio. Se detiene al dar play a otra cosa
-  // (video, Manifiesto oficial o el reproductor Spotify de abajo).
-  var spController=null,spQuiereSonar=false,spContado=false;
-  var spCaja=document.getElementById("spotifySiMeBaila");
-  function detenerAuto(){spQuiereSonar=false;try{if(spController)spController.pause();}catch(e){}}
-  window.__detenerAuto=detenerAuto;
-  function reproducirSiMeBaila(){
-    spQuiereSonar=true;
-    try{if(spController)spController.play();}catch(e){}
-    if(!spContado){spContado=true;enviar("play","Si Me Baila — Spotify");}
+  // Manifiesto YouTube automatico al entrar (26 dic 2026, pedido de
+  // Dejota; Si Me Baila de Spotify se quito ese dia). El clic en Entrar
+  // es el gesto que permite el sonido. Si el navegador lo bloquea,
+  // arranca silenciado y aparece el boton Activar sonido.
+  var ytPlayer=null,ytListo=false,ytQuiereSonar=false,ytContado=false;
+  var btnSonido=document.getElementById("manifiestoSonido");
+  var fachada=document.getElementById("manifiestoFachada");
+  function mostrarSonido(v){if(btnSonido)btnSonido.classList.toggle("visible",!!v);}
+  function contarManifiesto(){if(!ytContado){ytContado=true;enviar("play","Manifiesto — video oficial");}}
+  function pausarManifiesto(){try{if(ytPlayer&&ytPlayer.pauseVideo)ytPlayer.pauseVideo();}catch(e){}}
+  window.__detenerAuto=pausarManifiesto;
+  function intentarConSonido(){
+    if(!ytPlayer||!ytListo)return false;
+    try{ytPlayer.unMute();ytPlayer.setVolume(100);ytPlayer.playVideo();}catch(e){return false;}
+    setTimeout(function(){
+      try{
+        var estado=ytPlayer.getPlayerState();
+        if(estado===1||estado===3){ // reproduciendo o cargando
+          contarManifiesto();
+          mostrarSonido(!!ytPlayer.isMuted());
+        }else{ // bloqueado con sonido: silenciado + boton visible
+          try{ytPlayer.mute();ytPlayer.playVideo();}catch(e){}
+          mostrarSonido(true);
+          setTimeout(function(){try{if(ytPlayer.getPlayerState()===1)contarManifiesto();}catch(e){}},900);
+        }
+      }catch(e){mostrarSonido(true);}
+    },1300);
+    return true;
   }
-  window.onSpotifyIframeApiReady=function(IFrameAPI){
-    var el=document.getElementById("spotifySiMeBaila");
-    if(!el)return;
-    IFrameAPI.createController(el,{uri:"spotify:track:3F9wFQONVABotYD0u7s3C6",width:"100%",height:"80",theme:"0"},function(c){
-      spController=c;
-      if(spQuiereSonar){try{c.play();}catch(e){}}
-    });
+  function reproducirManifiesto(){
+    ytQuiereSonar=true;
+    if(fachada)fachada.style.display="none";
+    var caja=document.getElementById("manifiestoPlayer");
+    if(caja)caja.style.display="block";
+    if(intentarConSonido())return;
+    // Respaldo si la API de YouTube no cargo: iframe con autoplay
+    setTimeout(function(){
+      if(ytListo){intentarConSonido();return;}
+      var wrap2=document.getElementById("manifiestoWrap");
+      if(!wrap2||document.getElementById("manifiestoFrame"))return;
+      var frame=document.createElement("iframe");
+      frame.id="manifiestoFrame";
+      frame.src="https://www.youtube.com/embed/qn0Jzou5XvQ?autoplay=1&rel=0&modestbranding=1&controls=1&playsinline=1";
+      frame.title="Dejota — Manifiesto";
+      frame.className="absolute inset-0 w-full h-full";
+      frame.frameBorder="0";
+      frame.allow="autoplay; encrypted-media; fullscreen; picture-in-picture";
+      frame.allowFullscreen=true;
+      wrap2.appendChild(frame);
+      contarManifiesto();
+    },2500);
+  }
+  window.onYouTubeIframeAPIReady=function(){
+    try{
+      ytPlayer=new YT.Player("manifiestoPlayer",{
+        videoId:"qn0Jzou5XvQ",
+        playerVars:{autoplay:0,rel:0,modestbranding:1,controls:1,playsinline:1},
+        events:{
+          onReady:function(e){ytListo=true;try{e.target.setVolume(100);}catch(err){}if(ytQuiereSonar)intentarConSonido();},
+          onStateChange:function(e){
+            if(e.data===1){contarManifiesto();try{mostrarSonido(!!ytPlayer.isMuted());}catch(err){}}
+          }
+        }
+      });
+    }catch(e){}
   };
-  (function(){var sc=document.createElement("script");sc.src="https://open.spotify.com/embed/iframe-api/v1";sc.async=true;document.body.appendChild(sc);})();
+  (function(){var sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";sc.async=true;document.body.appendChild(sc);})();
+  if(btnSonido)btnSonido.addEventListener("click",function(e){
+    e.stopPropagation();
+    try{if(ytPlayer){ytPlayer.unMute();ytPlayer.setVolume(100);ytPlayer.playVideo();}}catch(err){}
+    mostrarSonido(false);
+    contarManifiesto();
+  });
   addEventListener("blur",function(){setTimeout(function(){
     var a=document.activeElement;
-    if(a&&a.id==="spotifyTop")detenerAuto();
+    if(a&&a.id==="spotifyTop")pausarManifiesto();
   },60);});
   if(form)form.addEventListener("submit",function(e){
     e.preventDefault();
@@ -372,7 +425,7 @@ videoWrap.addEventListener('click', () => {
     if(overlay)overlay.classList.add("fuera");
     pintarSaludo();
     irArribaSeguido();
-    reproducirSiMeBaila();
+    reproducirManifiesto();
     irArribaSeguido();
     enviar("entrada").then(function(d){
       if(d&&d.ciudad){
@@ -382,21 +435,11 @@ videoWrap.addEventListener('click', () => {
     });
   });
   if(input&&window.matchMedia&&matchMedia("(pointer:fine)").matches)setTimeout(function(){try{input.focus({preventScroll:true});}catch(e){}irArriba();},350);
-  // Reproducción con clic (25 dic 2026): sin autoplay; el clic carga
-  // el video con sonido, así cuenta en YouTube y en Actividad.
-  var wrap=document.getElementById("manifiestoWrap"),contado=false;
+  // Clic en la fachada (si el automatico no arranco): reproduce con sonido
+  var wrap=document.getElementById("manifiestoWrap");
   if(wrap)wrap.addEventListener("click",function(){
-    detenerAuto();
-    var frame=document.createElement("iframe");
-    frame.src="https://www.youtube.com/embed/qn0Jzou5XvQ?autoplay=1&rel=0&modestbranding=1&controls=1&playsinline=1";
-    frame.title="Dejota — Manifiesto";
-    frame.className="absolute inset-0 w-full h-full";
-    frame.frameBorder="0";
-    frame.allow="autoplay; encrypted-media; fullscreen; picture-in-picture";
-    frame.allowFullscreen=true;
-    wrap.innerHTML="";wrap.appendChild(frame);wrap.classList.remove("cursor-pointer");
-    if(!contado){contado=true;enviar("play","Manifiesto — video oficial");}
-  },{once:true});
+    if(!ytQuiereSonar)reproducirManifiesto();
+  });
 })();
 </script>
 <script>
