@@ -29,6 +29,8 @@
   /* Título saludo: letra negra espaciada igual que S L Q T C E F k * M O O D */
   #saludoTitulo{color:#000;text-transform:uppercase;text-align:center;font-weight:500;letter-spacing:.38em;text-indent:.38em;line-height:1.9;font-size:clamp(13px,2.1vw,25px);padding:26px 18px 8px;min-height:88px;opacity:0;transition:opacity .9s ease}
   #saludoTitulo.visible{opacity:1}
+  #recuerda{color:#000;text-align:center;font-weight:400;letter-spacing:.12em;line-height:1.9;font-size:clamp(12px,1.6vw,18px);padding:2px 18px 18px;opacity:0;transition:opacity .9s ease .25s}
+  #recuerda.visible{opacity:1}
  /* Si Me Baila automatico al entrar: reproductor dentro de SPOTIFY / TOP TRACKS, sin barra arriba */
  #spotifySiMeBaila{margin-top:12px;min-height:80px}
  #spotifySiMeBaila iframe{border-radius:12px}
@@ -56,6 +58,7 @@
 
 <section class="w-full bg-white pt-16 md:pt-20 text-center">
   <h1 id="saludoTitulo"></h1>
+  <p id="recuerda">recuerda: el arte es para mejorarte. Sentir diferente para pensar y actuar diferente. Gracias.</p>
   <img src="https://cdn.jsdelivr.net/gh/dejota2021/dejota-musica@main/assets/dejota-epk.jpg" alt="Dejota" class="w-full max-w-[1500px] mx-auto block">
 </section>
 
@@ -210,7 +213,7 @@ videoWrap.addEventListener('click', () => {
   function pintarSaludo(){
     var msg=nombreVisitante+", gracias por mirar esta página"+(ciudadVisitante?" desde "+ciudadVisitante:"");
     var t=document.getElementById("saludoTitulo");
-    if(t){t.textContent=msg.toUpperCase();t.classList.add("visible");}
+    if(t){t.textContent=msg.toUpperCase();t.classList.add("visible");} var r=document.getElementById("recuerda"); if(r)r.classList.add("visible");
   }
   var overlay=document.getElementById("bienvenida"),tarjeta=document.getElementById("tarjeta3d"),
       input=document.getElementById("nombreInput"),form=document.getElementById("formNombre");
