@@ -3,36 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
 <title>dejota</title>
 <link rel="icon" type="image/png" href="img/dejota_logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
 <script>try{history.scrollRestoration="manual";}catch(e){}window.scrollTo(0,0);</script>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
-  html{scroll-behavior:auto}
-  body{background:#fff;color:#000;overflow-anchor:none}
+  html{scroll-behavior:auto;color-scheme:dark;background:#000}
+  body{background:#000;color:#fff;overflow-anchor:none}
   body.bienvenida-abierta{overflow:hidden}
   .mute-type{font-family:'Playfair Display',serif;font-style:italic;font-weight:700;color:#9d0a0a}
   /* Bienvenida 3D + saludo nombre/ciudad (25 dic 2026, pedido de Dejota) */
-  #bienvenida{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(255,255,255,.35);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);transition:opacity .6s ease,visibility .6s}
+  #bienvenida{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.35);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);transition:opacity .6s ease,visibility .6s}
   #bienvenida.fuera{opacity:0;visibility:hidden;pointer-events:none}
   #bienvenida .escena{perspective:1100px;width:min(430px,92vw)}
-  #tarjeta3d{position:relative;transform-style:preserve-3d;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(245,245,245,.78));border:1px solid rgba(0,0,0,.12);border-radius:28px;padding:42px 36px 36px;text-align:center;box-shadow:0 40px 90px rgba(0,0,0,.28),0 12px 28px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.9);will-change:transform}
-  #tarjeta3d:before{content:"";position:absolute;inset:0;border-radius:28px;background:radial-gradient(420px circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.75),transparent 55%);pointer-events:none}
+  #tarjeta3d{position:relative;transform-style:preserve-3d;background:linear-gradient(145deg,rgba(24,24,24,.94),rgba(8,8,8,.86));border:1px solid rgba(255,255,255,.16);border-radius:28px;padding:42px 36px 36px;text-align:center;box-shadow:0 40px 90px rgba(0,0,0,.7),0 12px 28px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14);will-change:transform}
+  #tarjeta3d:before{content:"";position:absolute;inset:0;border-radius:28px;background:radial-gradient(420px circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.14),transparent 55%);pointer-events:none}
   #tarjeta3d .capa{transform:translateZ(46px)}
   #tarjeta3d .capa2{transform:translateZ(30px)}
   #tarjeta3d input{transform:translateZ(34px)}
   #tarjeta3d button{transform:translateZ(54px)}
-  #nombreInput{width:100%;background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.22);border-radius:999px;padding:14px 20px;font-size:16px;text-align:center;outline:none;color:#000}
-  #nombreInput:focus{border-color:#000;box-shadow:0 10px 26px rgba(0,0,0,.14)}
-  #entrarBtn{margin-top:16px;width:100%;background:#000;color:#fff;border-radius:999px;padding:15px 20px;font-size:11px;letter-spacing:.35em;text-transform:uppercase;box-shadow:0 18px 34px rgba(0,0,0,.3);transition:transform .2s,box-shadow .2s}
+  #nombreInput{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:14px 20px;font-size:16px;text-align:center;outline:none;color:#fff}
+  #nombreInput::placeholder{color:rgba(255,255,255,.45)}
+  #nombreInput:focus{border-color:#fff;box-shadow:0 10px 26px rgba(255,255,255,.12)}
+  #entrarBtn{margin-top:16px;width:100%;background:#fff;color:#000;border-radius:999px;padding:15px 20px;font-size:11px;letter-spacing:.35em;text-transform:uppercase;box-shadow:0 18px 34px rgba(0,0,0,.3);transition:transform .2s,box-shadow .2s}
   #entrarBtn:hover{box-shadow:0 24px 42px rgba(0,0,0,.36)}
   .sacudir{animation:sacudir .4s ease}
   @keyframes sacudir{0%,100%{margin-left:0}25%{margin-left:-8px}75%{margin-left:8px}}
   /* Título saludo: letra negra espaciada igual que S L Q T C E F k * M O O D */
-  #saludoTitulo{color:#000;text-transform:uppercase;text-align:center;font-weight:500;letter-spacing:.38em;text-indent:.38em;line-height:1.9;font-size:clamp(13px,2.1vw,25px);padding:26px 18px 8px;min-height:88px;opacity:0;transition:opacity .9s ease}
+  #saludoTitulo{color:#fff;text-transform:uppercase;text-align:center;font-weight:500;letter-spacing:.38em;text-indent:.38em;line-height:1.9;font-size:clamp(13px,2.1vw,25px);padding:26px 18px 8px;min-height:88px;opacity:0;transition:opacity .9s ease}
   #saludoTitulo.visible{opacity:1}
-  #recuerda{min-height:52px;color:#000;text-align:center;font-weight:400;letter-spacing:.12em;line-height:1.9;font-size:clamp(12px,1.6vw,18px);padding:2px 18px 18px;opacity:0;transition:opacity .9s ease .25s}
+  #recuerda{min-height:52px;color:#fff;text-align:center;font-weight:400;letter-spacing:.12em;line-height:1.9;font-size:clamp(12px,1.6vw,18px);padding:2px 18px 18px;opacity:0;transition:opacity .9s ease .25s}
   #recuerda.visible{opacity:1}
   /* Líneas rojas separadoras (26 dic 2026, pedido de Dejota) */
   .linea-roja{width:min(760px,94vw);height:3px;background:#b3001b;margin:26px auto;border-radius:999px}
@@ -41,8 +43,8 @@
  #spotifySiMeBaila iframe{border-radius:12px}
 </style>
 </head>
-<body class="bg-white antialiased bienvenida-abierta">
-<nav class="fixed top-0 w-full z-40 flex justify-between items-center px-6 md:px-10 py-5 bg-white/70 backdrop-blur-xl border-b border-black/5">
+<body class="bg-black text-white antialiased bienvenida-abierta">
+<nav class="fixed top-0 w-full z-40 flex justify-between items-center px-6 md:px-10 py-5 bg-black/70 backdrop-blur-xl border-b border-white/10">
  <span class="font-bold tracking-[0.2em] text-[12px]">DEJOTA®</span>
 </nav>
 
@@ -60,9 +62,9 @@
   </div>
 </div>
 
-<!-- Orden pedido por Dejota 26 dic 2026: logo, mensaje, imagen, resto -->
-<section class="w-full bg-white pt-20 md:pt-24 text-center">
-  <div role="img" aria-label="dejota" class="mx-auto w-[min(680px,88vw)] aspect-[670/340] bg-no-repeat" style="background-image:url('https://cdn.jsdelivr.net/gh/dejota2021/dejota-musica@main/assets/dejota-epk.jpg');background-size:286.6% auto;background-position:84% 48.6%"></div>
+<!-- Orden pedido por Dejota 26 dic 2026: logo, mensaje, imagen, resto. Modo dark 26 dic 2026: fondo negro, letras blancas, líneas rojas quedan, logo invertido -->
+<section class="w-full bg-black pt-20 md:pt-24 text-center">
+  <div role="img" aria-label="dejota" class="mx-auto w-[min(680px,88vw)] aspect-[670/340] bg-no-repeat" style="background-image:url('https://cdn.jsdelivr.net/gh/dejota2021/dejota-musica@main/assets/dejota-epk.jpg');background-size:286.6% auto;background-position:84% 48.6%;filter:invert(1)"></div>
   <h1 id="saludoTitulo"></h1>
   <p id="recuerda"></p>
   <div class="linea-roja" aria-hidden="true"></div>
@@ -86,8 +88,8 @@
 
 
 <!-- Galería carrete interactivo (26 dic 2026, pedido de Dejota): después del video YouTube, imágenes de diferentes tamaños corriendo de lado a lado, arrastrable -->
-<section class="w-full bg-white py-8 md:py-12 overflow-hidden" aria-label="Galería">
-  <p class="text-black/50 text-[10px] tracking-[0.35em] uppercase text-center pb-5">Galería</p>
+<section class="w-full bg-black py-8 md:py-12 overflow-hidden" aria-label="Galería">
+  <p class="text-white/50 text-[10px] tracking-[0.35em] uppercase text-center pb-5">Galería</p>
   <div id="carrete" class="relative w-full overflow-hidden cursor-grab active:cursor-grabbing touch-pan-y select-none">
     <div id="carreteTrack" class="flex items-center gap-4 md:gap-6 w-max px-2 will-change-transform"></div>
   </div>
@@ -124,9 +126,9 @@
   <div id="grid" class="px-3 md:px-6 py-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
 </div>
 
-<footer class="px-6 md:px-10 py-8 flex justify-between items-center text-[10px] tracking-[0.2em] uppercase border-t border-black/5 bg-white">
+<footer class="px-6 md:px-10 py-8 flex justify-between items-center text-[10px] tracking-[0.2em] uppercase border-t border-white/10 bg-black">
   <div class="flex items-center gap-3">
-    <img src="img/dejota_logo.png" alt="dejota logo" class="w-7 h-7 object-contain rounded-sm" onerror="this.style.display='none'">
+    <img src="img/dejota_logo.png" alt="dejota logo" class="w-7 h-7 object-contain rounded-sm invert" onerror="this.style.display='none'">
     <span class="opacity-60">© 2026 dejota.art</span>
   </div>
   <a href="https://instagram.com/dejota2021" class="opacity-60 hover:opacity-100 transition">IG: @dejota2021</a>
