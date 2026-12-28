@@ -94,6 +94,21 @@
     #recuerda{padding:2px 18px 36px;min-height:0;line-height:1.9}
     footer{flex-wrap:wrap;justify-content:center!important;text-align:center;gap:10px 18px}
   }
+  /* Acomodo 28 dic 2026: carrete sin costura, split video/Spotify parejo, centrado */
+  #manifiestoWrap{width:min(100%,calc(92vh*16/9));margin:0 auto}
+  #carrete{-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+  #carreteTrack{gap:0!important;padding:0!important}
+  #carreteTrack>div{margin-right:16px}
+  @media (min-width:768px){#carreteTrack>div{margin-right:24px}}
+  #splitGrid{align-items:stretch}
+  #videoWrap{height:100%;min-height:100%}
+  #spotifyCard{display:flex;flex-direction:column;height:100%}
+  #spotifyBox{flex:1;min-height:0}
+  #spotifyTop{width:100%;height:640px}
+  @media (min-width:1024px){#spotifyTop{height:100%;min-height:420px}}
+  @media (max-width:640px){#spotifyTop{height:min(640px,150vw)}}
+  html[data-theme="claro"] footer img{filter:none!important}
+  html[data-theme="oscuro"] footer img{filter:invert(1)}
 </style>
 </head>
 <body class="bg-black text-white antialiased bienvenida-abierta">
@@ -152,7 +167,7 @@
 
 <!-- SPLIT VIDEO + SPOTIFY -->
 <section class="w-full bg-[#070708] px-3 md:px-4 py-4 md:py-6">
-  <div class="max-w-[1700px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4 items-stretch">
+  <div id="splitGrid" class="max-w-[1700px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4 items-stretch">
     <div id="videoWrap" class="relative w-full bg-black rounded-[20px] overflow-hidden aspect-video lg:aspect-[16/9.5] group cursor-pointer">
       <div id="videoFacade" class="absolute inset-0 w-full h-full">
         <img src="https://img.youtube.com/vi/vFhUfgFUBVk/maxresdefault.jpg" alt="Dejota Video" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition duration-500">
@@ -166,10 +181,10 @@
         <div class="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-black/60 backdrop-blur text-white text-[8px] tracking-[0.2em]">CLICK PARA REPRODUCIR</div>
       </div>
     </div>
-    <div class="relative w-full bg-[#121212] rounded-[20px] overflow-hidden p-3 flex flex-col">
+    <div id="spotifyCard" class="relative w-full bg-[#121212] rounded-[20px] overflow-hidden p-3 flex flex-col">
       <div class="flex justify-between items-center px-2 pb-3"><span class="text-white/50 text-[10px] tracking-[0.3em] uppercase">SPOTIFY / TOP TRACKS</span><span class="w-2 h-2 bg-[#1DB954] rounded-full animate-pulse"></span></div>
-      <div class="relative overflow-hidden rounded-[12px] bg-[#121212]">
-        <iframe id="spotifyTop" src="https://open.spotify.com/embed/artist/5NpCde9H57MxIZqbmfkElY?utm_source=generator&theme=0" width="100%" height="680" class="block w-full border-0 bg-[#121212]" style="height:680px" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Dejota2021 en Spotify"></iframe>
+      <div id="spotifyBox" class="relative overflow-hidden rounded-[12px] bg-[#121212]">
+        <iframe id="spotifyTop" src="https://open.spotify.com/embed/artist/5NpCde9H57MxIZqbmfkElY?utm_source=generator&theme=0" width="100%" height="640" class="block w-full border-0 bg-[#121212]" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Dejota2021 en Spotify"></iframe>
       </div>
     </div>
   </div>
@@ -193,7 +208,7 @@
 <script>
 const all=["img/distribucion_5.jpg","img/distribucion_4.jpg","img/distribucion_3.jpg","img/distribucion_2.jpg","img/distribucion_1.jpg","img/DSCF7539.jpg","img/DSCF7551.jpg","img/DSCF7560.jpg","img/DSCF7574.jpg","img/DSCF6944.jpg","img/DSCF6946.jpg","img/DSCF6959.jpg","img/DSCF6919.jpg"];
 const grid=document.getElementById('grid');
-all.forEach(s=>{const w=document.createElement('div');w.className='rounded-[18px] aspect-[4/5] overflow-hidden bg-[#111] group';const i=document.createElement('img');i.loading='lazy';i.className='w-full h-full object-cover group-hover:scale-[1.03] transition duration-700';i.src=s;i.onerror=function(){this.src=s.toLowerCase()};w.appendChild(i);grid.appendChild(w);});
+all.forEach(s=>{const w=document.createElement('div');w.className='rounded-[18px] aspect-[4/5] overflow-hidden bg-[#111] group';const i=document.createElement('img');i.loading='lazy';i.className='w-full h-full object-cover group-hover:scale-[1.03] transition duration-700';i.src=s;i.onerror=function(){this.onerror=null;this.src=s.toLowerCase()};w.appendChild(i);grid.appendChild(w);});
 // Carrete galería: mismas fotos, tamaños variados, corre solo y se arrastra
 (function(){
   var track=document.getElementById('carreteTrack'),box=document.getElementById('carrete');
@@ -209,22 +224,30 @@ all.forEach(s=>{const w=document.createElement('div');w.className='rounded-[18px
       var i=document.createElement('img');
       i.loading='lazy';i.draggable=false;i.alt=oculta?'':'Dejota galería';
       i.className='w-full h-full object-cover pointer-events-none';
-      i.src=s;i.onerror=function(){this.src=s.toLowerCase()};
+      i.src=s;i.onerror=function(){this.onerror=null;this.src=s.toLowerCase()};
       d.appendChild(i);track.appendChild(d);
     });
   }
   tanda(false);tanda(true);
+  var enPantalla=true;
+  if('IntersectionObserver' in window)new IntersectionObserver(function(en){enPantalla=en[0].isIntersecting;}).observe(box);
+  var eraMovil=window.innerWidth<640,rt;
+  window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){
+    var ahoraMovil=window.innerWidth<640;
+    if(ahoraMovil!==eraMovil){eraMovil=ahoraMovil;track.innerHTML='';x=0;tanda(false);tanda(true);}
+    medir();
+  },150);});
   // 26 dic 2026: con el mouse encima sigue corriendo; solo para al dar
   // clic y mantener/arrastrar, y al soltar sigue en la dirección del
   // arrastre (con su impulso, que vuelve suave a la velocidad base).
   var x=0,mitad=0,arrastrando=false,ultimoX=0,movio=0,ultimoT=performance.now();
   var BASE=0.045,direccion=-1,velocidad=BASE,vx=0,ultimoMovT=0;
   var quieto=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function medir(){mitad=track.scrollWidth/2;}
+  function medir(){mitad=0;for(var k=0;k<all.length&&k<track.children.length;k++){var c=track.children[k];mitad+=c.offsetWidth+parseFloat(getComputedStyle(c).marginRight||0);}}
   medir();window.addEventListener('resize',medir);
   function paso(t){
     var dt=Math.min(50,t-ultimoT);ultimoT=t;
-    if(!arrastrando&&!quieto&&mitad>0){
+    if(!arrastrando&&!quieto&&mitad>0&&enPantalla&&!document.hidden){
       x+=direccion*velocidad*dt;
       velocidad+=(BASE-velocidad)*Math.min(1,dt*0.0012);
     }
