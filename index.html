@@ -78,6 +78,22 @@
  /* Manifiesto YouTube automatico al entrar (26 dic 2026): sonido principal */
  #manifiestoSonido{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;background:#fff;color:#000;border-radius:999px;padding:12px 22px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;box-shadow:0 14px 34px rgba(0,0,0,.45);display:none}
  #manifiestoSonido.visible{display:block}
+
+  /* iPhone 28 dic 2026: todo centrado, puerta sin desborde, espacios y galería encuadrados */
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{max-width:100%;overflow-x:hidden}
+  #bienvenida .escena{width:min(430px,calc(100vw - 32px));margin:0 auto}
+  #formNombre{width:100%;max-width:100%}
+  #nombreInput,#entrarBtn{display:block;width:100%;max-width:100%;margin-left:auto;margin-right:auto}
+  @media (max-width:640px){
+    #bienvenida{padding:16px}
+    #tarjeta3d{padding:34px 22px 28px;border-radius:24px}
+    #tarjeta3d .capa,#tarjeta3d .capa2,#tarjeta3d input,#tarjeta3d button{transform:none}
+    nav{padding-left:20px!important;padding-right:20px!important}
+    #saludoTitulo{padding:28px 18px 2px;min-height:0;line-height:1.9}
+    #recuerda{padding:2px 18px 36px;min-height:0;line-height:1.9}
+    footer{flex-wrap:wrap;justify-content:center!important;text-align:center;gap:10px 18px}
+  }
 </style>
 </head>
 <body class="bg-black text-white antialiased bienvenida-abierta">
@@ -188,7 +204,7 @@ all.forEach(s=>{const w=document.createElement('div');w.className='rounded-[18px
       var sz=sizes[idx%sizes.length];
       var d=document.createElement('div');
       d.className='shrink-0 rounded-[18px] overflow-hidden bg-[#111]';
-      d.style.width='min('+sz[0]+'px,72vw)';d.style.height=sz[1]+'px';
+      var esc=window.innerWidth<640?0.72:1;d.style.width='min('+Math.round(sz[0]*esc)+'px,68vw)';d.style.height=Math.round(sz[1]*esc)+'px';
       if(oculta)d.setAttribute('aria-hidden','true');
       var i=document.createElement('img');
       i.loading='lazy';i.draggable=false;i.alt=oculta?'':'Dejota galería';
